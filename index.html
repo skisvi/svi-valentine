@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Ski 💖 Svi</title>
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+
+<style>
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:'Poppins',sans-serif;
+}
+
+body{
+  height:100vh;
+  overflow:hidden;
+  color:white;
+}
+
+/* ---------- BACKGROUNDS ---------- */
+.bg{
+  position:fixed;
+  inset:0;
+  background-size:cover;
+  background-position:center;
+  background-attachment:scroll;
+  opacity:0;
+  transition:opacity 1.5s ease;
+  z-index:-2;
+}
+.bg.active{opacity:1;}
+
+.overlay{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,0.45);
+  z-index:-1;
+}
+
+/* ---------- MUSIC ---------- */
+.music-overlay{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,0.9);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  z-index:999;
+}
+.music-overlay button{
+  padding:18px 36px;
+  font-size:18px;
+  border-radius:50px;
+  border:none;
+  background:#ff4d6d;
+  color:white;
+}
+
+/* ---------- SCREENS ---------- */
+.screen{
+  height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  padding:20px;
+  transition:opacity 0.8s ease;
+}
+
+.hidden{display:none;}
+
+.fade-out{opacity:0;}
+.fade-in{
+  opacity:0;
+  animation:fadeIn 1.2s ease forwards;
+}
+
+@keyframes fadeIn{
+  to{opacity:1;}
+}
+
+h1{font-size:36px;margin-bottom:12px;}
+p{font-size:16px;line-height:1.6;opacity:.95;}
+
+/* ---------- GAME ---------- */
+.game-area{
+  position:relative;
+  width:100%;
+  height:60vh;
+  margin-top:20px;
+  overflow:hidden;
+}
+
+.game-heart{
+  position:absolute;
+  font-size:32px;
+  animation:floatUp 4s linear forwards;
+  cursor:pointer;
+}
+
+@keyframes floatUp{
+  from{bottom:-40px;opacity:1;}
+  to{bottom:100%;opacity:0;}
+}
+
+/* ---------- BUTTONS ---------- */
+.buttons{margin-top:25px;}
+button{
+  padding:14px 30px;
+  border-radius:40px;
+  border:none;
+  font-size:16px;
+  cursor:pointer;
+}
+
+.yes{
+  background:#ff4d6d;
+  color:white;
+  font-weight:600;
+}
+
+.no{
+  background:rgba(255,255,255,.5);
+  margin-top:12px;
+  transition:transform 0.8s cubic-bezier(.25,.8,.25,1);
+}
+
+/* ---------- CHASE MESSAGE ---------- */
+#noMessage{
+  position:fixed;
+  bottom:15%;
+  left:50%;
+  transform:translateX(-50%);
+  font-size:20px;
+  font-weight:600;
+  text-align:center;
+  background:rgba(0,0,0,0.7);
+  padding:18px 26px;
+  border-radius:22px;
+  opacity:0;
+  transition:opacity 0.6s ease;
+  z-index:10;
+}
+
+/* ---------- FLOATING HEARTS ---------- */
+.heart{
+  position:fixed;
+  bottom:-10px;
+  font-size:22px;
+  animation:float 5s linear infinite;
+}
+
+@keyframes float{
+  to{transform:translateY(-120vh);opacity:0;}
+}
+
+/* ---------- MOBILE ---------- */
+@media(max-width:768px){
+  h1{font-size:30px;}
+  p{font-size:15px;}
+  button{width:100%;}
+}
+</style>
+</head>
+
+<body>
+
+<!-- BACKGROUNDS -->
+<div class="bg active" style="background-image:url('img1.jpg')"></div>
+<div class="bg" style="background-image:url('img2.jpg')"></div>
+<div class="bg" style="background-image:url('img3.jpg')"></div>
+<div class="bg" style="background-image:url('img4.jpg')"></div>
+<div class="bg" style="background-image:url('img5.jpg')"></div>
+<div class="overlay"></div>
+
+<!-- MUSIC -->
+<div class="music-overlay" id="musicOverlay">
+  <button onclick="startMusic()">Tap to begin 🌼</button>
+</div>
+
+<audio id="music" preload="auto">
+  <source src="dandelions.mp3" type="audio/mpeg">
+</audio>
+
+<!-- GAME SCREEN -->
+<div class="screen" id="gameScreen">
+  <div>
+    <h1>Catch the Hearts 💕</h1>
+    <p>Catch 5 hearts to continue…</p>
+    <p id="scoreText">Hearts: 0 / 5</p>
+    <div class="game-area" id="gameArea"></div>
+  </div>
+</div>
+
+<!-- QUESTION SCREEN -->
+<div class="screen hidden" id="questionScreen">
+  <div>
+    <h1>Svi 💖</h1>
+    <p>
+      “Cause I’m in a field of dandelions…” 🌼<br><br>
+      Will you be my Valentine?
+    </p>
+
+    <div class="buttons">
+      <button class="yes" onclick="sayYes()">YES 💖</button>
+      <button class="no" id="noBtn">No 🙄</button>
+    </div>
+  </div>
+</div>
+
+<!-- CHASE MESSAGE -->
+<div id="noMessage"></div>
+
+<script>
+/* MUSIC */
+function startMusic(){
+  document.getElementById("music").play();
+  document.getElementById("musicOverlay").style.display="none";
+}
+
+/* BACKGROUND SLIDES */
+const bgs=document.querySelectorAll(".bg");
+let bgIndex=0;
+setInterval(()=>{
+  bgs[bgIndex].classList.remove("active");
+  bgIndex=(bgIndex+1)%bgs.length;
+  bgs[bgIndex].classList.add("active");
+},5000);
+
+/* GAME */
+let score=0;
+const gameArea=document.getElementById("gameArea");
+const scoreText=document.getElementById("scoreText");
+
+const gameInterval=setInterval(()=>{
+  if(score>=5) return;
+
+  const heart=document.createElement("div");
+  heart.className="game-heart";
+  heart.innerText="💖";
+  heart.style.left=Math.random()*90+"%";
+  gameArea.appendChild(heart);
+
+  heart.addEventListener("click",()=>{
+    score++;
+    scoreText.innerText=`Hearts: ${score} / 5`;
+    heart.remove();
+
+    if(score>=5){
+      clearInterval(gameInterval);
+      setTimeout(()=>{
+        document.getElementById("gameScreen").classList.add("hidden");
+        document.getElementById("questionScreen").classList.remove("hidden");
+      },800);
+    }
+  });
+
+  setTimeout(()=>heart.remove(),4000);
+},900);
+
+/* NO BUTTON ESCALATION */
+const noBtn=document.getElementById("noBtn");
+const noMsg=document.getElementById("noMessage");
+let attempts=0;
+
+["mouseover","touchstart"].forEach(evt=>{
+  noBtn.addEventListener(evt,()=>{
+    attempts++;
+
+    const x=Math.random()*320-160;
+    const y=Math.random()*200-100;
+    noBtn.style.transform=`translate(${x}px,${y}px)`;
+
+    if(attempts>=4){
+      noMsg.style.opacity=1;
+      noMsg.innerHTML=`Sorry but not in this lifetime 😉<br>Accept your fate.`;
+    }
+    if(attempts>=8){
+      noMsg.innerHTML=`Itna bhi bura nahi hu🥲`;
+    }
+    if(attempts>=12){
+      noMsg.innerHTML=`Bthi reh😒<br>Waited for you for years,<br>thoda aur sahi🙂‍↕️`;
+    }
+  });
+});
+
+/* YES — FIXED & SMOOTH */
+function sayYes(){
+
+  noMsg.style.opacity=0;
+  noBtn.style.pointerEvents="none";
+
+  const qs=document.getElementById("questionScreen");
+  qs.classList.add("fade-out");
+
+  setTimeout(()=>{
+    qs.innerHTML=`
+      <div class="fade-in">
+        <h1>It’s always been you 🌼</h1>
+        <p>
+          In a world full of moments,<br>
+          you became my favourite one.<br><br>
+
+          In a crowd full of faces,<br>
+          you are the one my heart looks for.<br><br>
+
+          Thank you for choosing me,<br>
+          for choosing <em>us</em>.<br><br>
+
+          Today, tomorrow,<br>
+          and every day after —<br>
+          I choose you.<br><br>
+
+          Also, keep an eye out for your surprises ❤️<br><br>
+
+          — Ski 💛
+        </p>
+      </div>
+    `;
+
+    qs.classList.remove("fade-out");
+    qs.style.opacity="1";
+
+    spawnHearts();
+  },800);
+}
+
+/* HEARTS */
+function spawnHearts(){
+  setInterval(()=>{
+    const h=document.createElement("div");
+    h.className="heart";
+    h.innerText="💖";
+    h.style.left=Math.random()*100+"vw";
+    document.body.appendChild(h);
+    setTimeout(()=>h.remove(),5000);
+  },300);
+}
+</script>
+
+</body>
+</html>
